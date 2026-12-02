@@ -474,7 +474,7 @@ def test_lax_shape_manipulation() -> None:
     except ValueError:
         pass
     try:
-        # E: Argument `Array[[]]` is not assignable to parameter `x`
+        # E: Argument `Array[[], dtype[floating]]` is not assignable to parameter `x`
         lax.unstack(jnp.ones(()))
     except ValueError:
         pass
@@ -1158,8 +1158,9 @@ def generic_scan_over_tuple_xs[N: IntVar, D: IntVar, E: IntVar, H: IntVar](
 
 def test_lax_scan_over_tuple_xs() -> None:
     def step(
-        carry: jax.Array[[3]], x: tuple[jax.Array[[4]], jax.Array[[2, 4]]]
-    ) -> tuple[jax.Array[[3]], jax.Array[[2]]]:
+        carry: jax.Array[[3], np.dtype[np.floating]],
+        x: tuple[jax.Array[[4]], jax.Array[[2, 4]]],
+    ) -> tuple[jax.Array[[3], np.dtype[np.floating]], jax.Array[[2]]]:
         x_a, x_b = x
         return carry + x_a.sum(), x_b @ x_a
 
@@ -1173,8 +1174,8 @@ def test_lax_scan_over_tuple_xs() -> None:
     assert_shape(ys.shape, (5, 2))
 
     def single(
-        carry: jax.Array[[3]], x: tuple[jax.Array[[4]]]
-    ) -> tuple[jax.Array[[3]], jax.Array[[4, 4]]]:
+        carry: jax.Array[[3], np.dtype[np.floating]], x: tuple[jax.Array[[4]]]
+    ) -> tuple[jax.Array[[3], np.dtype[np.floating]], jax.Array[[4, 4]]]:
         return carry, jnp.outer(x[0], x[0])
 
     _, outer = lax.scan(single, jnp.zeros(3), (a,))
@@ -1183,8 +1184,9 @@ def test_lax_scan_over_tuple_xs() -> None:
 
 def test_lax_scan_rejects_bad_tuple_xs() -> None:
     def step(
-        carry: jax.Array[[3]], x: tuple[jax.Array[[4]], jax.Array[[2, 4]]]
-    ) -> tuple[jax.Array[[3]], jax.Array[[2]]]:
+        carry: jax.Array[[3], np.dtype[np.floating]],
+        x: tuple[jax.Array[[4]], jax.Array[[2, 4]]],
+    ) -> tuple[jax.Array[[3], np.dtype[np.floating]], jax.Array[[2]]]:
         x_a, x_b = x
         return carry, x_b @ x_a
 
@@ -1193,8 +1195,9 @@ def test_lax_scan_rejects_bad_tuple_xs() -> None:
         lax.scan(step, jnp.zeros(3), (jnp.ones((5, 4)), jnp.ones((7, 2, 4))))
 
     def scalar_step(
-        carry: jax.Array[[3]], x: tuple[jax.Array[[4]], jax.Array]
-    ) -> tuple[jax.Array[[3]], jax.Array[[4]]]:
+        carry: jax.Array[[3], np.dtype[np.floating]],
+        x: tuple[jax.Array[[4]], jax.Array],
+    ) -> tuple[jax.Array[[3], np.dtype[np.floating]], jax.Array[[4]]]:
         return carry, x[0]
 
     with assert_raises(IndexError):
