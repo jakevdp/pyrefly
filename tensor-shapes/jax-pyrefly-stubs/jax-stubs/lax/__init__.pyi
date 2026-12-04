@@ -1420,6 +1420,7 @@ def scan[Carry, N: IntVar, InShape: _Shape, OutShape: _Shape](
     unroll: int | bool = 1,
     _split_transpose: bool = False,
 ) -> tuple[Carry, _Array[[N, *OutShape]]]: ...
+
 # Fallback for array carries when `f` uses a gradual dtype (`Array[Shape]`)
 # while `init` carries a known dtype, preventing overload resolution from
 # falling through to the trailing `tuple[Any, Any]` catch-all.
