@@ -286,6 +286,10 @@ def copy[Shape: _Shape = []](
 # single `Shape: tuple[int, ...]` overload once whole-shape parameters flow
 # through downstream array operations without degrading to unknown. The NumPy
 # stubs carry the same limitation.
+# TODO: Explicitly requested 64-bit dtypes (`float64`, `int64`, `uint64`,
+# `complex128`) are truncated to 32-bit with a `UserWarning` at runtime unless
+# `jax_enable_x64` is enabled. Model `jax_enable_x64`-dependent dtype truncation
+# and environment-default dtypes once the type system can represent them.
 @overload
 def zeros[N: IntVar, ScalarT: np.generic](
     shape: Int[N],

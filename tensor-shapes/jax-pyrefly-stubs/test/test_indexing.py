@@ -450,7 +450,7 @@ def test_array_at_updates() -> None:
     assert_type(x.at[..., 0].multiply(2.0), Array[[2, 3, 4], np.dtype[np.floating]])
     assert_shape(x.at[..., 0].multiply(2.0).shape, (2, 3, 4))
 
-    assert_type(x.at[0].divide(2.0), Array[[2, 3, 4], np.dtype[np.floating]])
+    assert_type(x.at[0].divide(2.0), Array[[2, 3, 4], np.dtype[np.inexact]])
     assert_shape(x.at[0].divide(2.0).shape, (2, 3, 4))
 
     assert_type(x.at[0].power(2.0), Array[[2, 3, 4], np.dtype[np.floating]])

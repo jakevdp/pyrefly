@@ -939,6 +939,8 @@ class _IndexUpdateRef[Shape: _Shape, SliceShape: _Shape, DType: _DType = _DType]
         wrap_negative_indices: bool = True,
         **kwargs: Any,
     ) -> Array[Shape, DType]: ...
+    # TODO: Model exact division dtype promotion (integers/bools promote to
+    # floating point, while floating/complex dtypes are preserved).
     def divide(
         self,
         values: ArrayLike[Any] | Sequence[Any],
@@ -948,7 +950,7 @@ class _IndexUpdateRef[Shape: _Shape, SliceShape: _Shape, DType: _DType = _DType]
         unique_indices: bool = False,
         wrap_negative_indices: bool = True,
         **kwargs: Any,
-    ) -> Array[Shape, DType]: ...
+    ) -> Array[Shape, np.dtype[np.inexact]]: ...
     def power(
         self,
         values: ArrayLike[Any] | Sequence[Any],

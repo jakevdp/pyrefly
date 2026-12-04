@@ -287,3 +287,41 @@ def test_array_methods_preserve_and_transform_dtype() -> None:
     assert_type(x.argsort(axis=-1), jax.Array[[2, 3], np.dtype[np.integer]])
     assert np.issubdtype(x.argmax(axis=1).dtype, np.integer)
     assert np.issubdtype(x.argsort(axis=-1).dtype, np.integer)
+
+    # Indexed division promotes integers to inexact.
+    div_int = xi.at[0].divide(2)
+    assert_type(div_int, jax.Array[[2, 3], np.dtype[np.inexact]])
+    assert_shape(div_int.shape, (2, 3))
+    assert np.issubdtype(div_int.dtype, np.inexact)
+
+    div_float = x.at[0].divide(2.0)
+    assert_type(div_float, jax.Array[[2, 3], np.dtype[np.inexact]])
+    assert_shape(div_float.shape, (2, 3))
+    assert np.issubdtype(div_float.dtype, np.inexact)
+
+
+def test_lax_scan_with_gradual_and_typed_carry() -> None:
+    def step_gradual(
+        carry: jax.Array[[3]], x: jax.Array[[4]]
+    ) -> tuple[jax.Array[[3]], jax.Array[[2]]]:
+        return carry, jnp.zeros(2)
+
+    def step_typed(
+        carry: jax.Array[[3], np.dtype[np.floating]], x: jax.Array[[4]]
+    ) -> tuple[jax.Array[[3], np.dtype[np.floating]], jax.Array[[2]]]:
+        return carry, jnp.zeros(2)
+
+    xs = jnp.ones((5, 4))
+    init = jnp.zeros(3)
+
+    carry_g, ys_g = jax.lax.scan(step_gradual, init, xs)
+    assert_type(carry_g, jax.Array[[3]])
+    assert_type(ys_g, jax.Array[[5, 2]])
+    assert_shape(carry_g.shape, (3,))
+    assert_shape(ys_g.shape, (5, 2))
+
+    carry_t, ys_t = jax.lax.scan(step_typed, init, xs)
+    assert_type(carry_t, jax.Array[[3], np.dtype[np.floating]])
+    assert_type(ys_t, jax.Array[[5, 2]])
+    assert_shape(carry_t.shape, (3,))
+    assert_shape(ys_t.shape, (5, 2))
